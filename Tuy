@@ -1,0 +1,54 @@
+-- โหลด Library Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้างหน้าต่าง UI
+local Window = Rayfield:CreateWindow({
+   Name = "Auto Spawn Mushroom",
+   LoadingTitle = "กำลังโหลดระบบ...",
+   LoadingSubtitle = "โดย พีช",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   KeySystem = false,
+})
+
+-- สร้าง Tab และ Section
+local Tab = Window:CreateTab("หน้าหลัก", 4483362458)
+local Section = Tab:CreateSection("ฟังก์ชันหลัก")
+
+-- ตัวแปรสำหรับควบคุมการเปิด-ปิด
+local autoSpawnRunning = false
+
+-- ข้อมูลที่จะส่งไปกับ RemoteEvent (เปลี่ยนเป็นฟังก์ชันเสกเห็ด)
+local args = {
+	"Magic Mushroom Seed",
+	0
+}
+
+-- สร้าง Toggle สำหรับเปิด-ปิดการส่งคำสั่งรัวๆ
+Tab:CreateToggle({
+   Name = "เปิด/ปิด เสก Magic Mushroom อัตโนมัติ🖕ทำโดยพีช",
+   CurrentValue = false,
+   Flag = "AutoSpawnMushroomToggle",
+   Callback = function(Value)
+      autoSpawnRunning = Value
+      
+      if autoSpawnRunning then
+         -- เริ่มรันลูปเมื่อเปิดใช้งาน
+         task.spawn(function()
+            while autoSpawnRunning do
+               game:GetService("ReplicatedStorage"):WaitForChild("BuySeedRequest"):FireServer(unpack(args))
+               task.wait(0.1) -- หน่วงเวลา 0.1 วินาทีต่อครั้ง (ปรับลด/เพิ่มได้ตามต้องการ)
+            end
+         end)
+      end
+   end,
+})
+
+-- แจ้งเตือนเมื่อโหลดเสร็จ
+Rayfield:Notify({
+   Title = "สำเร็จ! 🤑",
+   Content = "โหลด UI เสกเห็ดเรียบร้อยแล้ว",
+   Duration = 3,
+   Image = 4483362458,
+})
